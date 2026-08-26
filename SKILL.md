@@ -288,6 +288,10 @@ Produce a structured review following this format:
 | **Medium** | Moderate concern — affects clarity, negotiation position, or enforceability |
 | **Low** | Minor or best-practice — improves documentation but low practical impact |
 
+## 주의사항
+
+- 데이터 국외이전 조항 점검
+
 ## Reference
 
 - Full rule details with sources: `references/extracted-rules.md`
