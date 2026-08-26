@@ -1,294 +1,169 @@
 ---
 name: nda-review
-description: >
-  Review Non-Disclosure Agreements (NDAs) against industry-standard rules to
-  identify missing clauses, problematic language, and improvement opportunities.
-  Use whenever the user mentions reviewing, redlining, auditing, or analyzing
-  an NDA, confidentiality agreement, or non-disclosure contract. Also use for
-  phrases like "NDA 검토", "비밀유지계약 검토", "contract review", "legal review"
-  when the contract involves confidentiality, trade secrets, or data sharing.
-  Trigger early — if a contract has confidentiality provisions, use this skill.
+description: 비밀유지계약서(NDA) 검토 스킬. 업로드된 NDA 문서를 조항별로 분석하여 리스크를 식별하고 수정·협상 권고안을 제시한다. "NDA 검토해줘", "비밀유지계약서 리뷰", "이 계약서 검토", "NDA 리스크 분석", "비밀유지 조항 점검", "계약서 검토", "NDA review", "confidentiality agreement review" 같은 요청이 있을 때 트리거. NDA뿐 아니라 비밀유지 조항이 포함된 MOU·LOI·업무 협약서 등도 이 스킬로 검토한다. 사용자가 계약서·NDA·비밀유지와 관련된 문서를 올리고 검토·분석·리뷰를 요청하면 반드시 이 스킬을 사용하라.
 ---
 
-# NDA Review Skill
+# NDA 검토 스킬
 
-Review Non-Disclosure Agreements (NDAs) for completeness, risk exposure, and
-missing standard protections. This skill codifies 19 rules distilled from
-annotated legal review comments across manufacturing, SaaS/API, and medical AI
-NDAs.
+비밀유지계약서(NDA)를 체계적으로 검토하여 리스크를 식별하고, 각 이슈에 대해 심각도(High/Medium/Low)와 구체적 수정 권고안을 제시하는 스킬이다.
 
-## When to Use
+## 검토 원칙
 
-- User asks to review, redline, audit, or analyze an NDA or confidentiality agreement
-- User provides a draft NDA or NDA clauses for review
-- User mentions "NDA 검토", "비밀유지계약 검토", or similar
-- Any contract contains confidentiality obligations, trade secret provisions, or data-sharing terms
+1. **우리 측 관점**: 항상 "우리 회사(또는 우리 측 당사자)"의 이익을 보호하는 관점에서 검토한다. 어느 쪽이 우리 측인지 불분명하면 사용자에게 확인한다.
+2. **실무 적용성**: 법리적으로 올바르더라도 실무상 이행이 어려운 조항은 별도로 지적한다.
+3. **심각도 기반 우선순위**: High 이슈부터 제시하여 사용자가 협상 우선순위를 잡을 수 있게 한다.
+4. **법적 면책**: 검토 결과는 법률 자문이 아니며, 최종 검토는 법률 전문가에게 의뢰할 것을 안내한다.
 
-## Workflow
+## 검토 절차
 
-1. **Identify NDA type and context**
-   - Determine whether unilateral or mutual NDA is appropriate
-   - Map the expected information flow
-   - Identify the industry context (manufacturing, SaaS, research, medical AI, etc.)
+### Step 1: 문서 읽기 및 유형 판별
 
-2. **Check each rule against the contract**
-   - Go through the rules in this skill sequentially
-   - For each rule, verify whether the contract addresses it
-   - Flag issues at the appropriate severity (High / Medium / Low)
+업로드된 NDA 문서를 읽고 다음을 파악한다:
 
-3. **Produce a structured review report**
-   - Group findings by rule category (Universal / Industry-Specific)
-   - Include severity, rule number, finding, and recommended language
-   - Prioritize High-severity findings in the executive summary
+- **계약 유형**: 단독 NDA / 상호 NDA / 회사 대 개인 / 영업비밀 NDA / 의료·연구 NDA / 국제 NDA
+- **당사자**: 공개자와 수령자 (또는 양 당사자)
+- **목적**: M&A 실사 / 기술 협력 / 채용 / 연구 / 제조 협력 등
+- **우리 측 당사자**: 어느 쪽이 우리인지 (불분명하면 사용자에게 확인)
 
-## Core Rules
+> 문서를 읽을 때 `search_documents` 또는 `read_document_page`를 사용한다.
 
-<!-- SLOW_UPDATE_START -->
+### Step 2: 상세 체크리스트 로드
 
-### Universal Rules (Apply to All NDAs)
+`references/nda-review-checklist.md`를 `read_file`로 읽어 검토 기준을 로드한다. 이 체크리스트는 13개 범주, 50개 이상의 점검 항목을 포함하며, NDA 유형별 추가 검토 포인트도 정리되어 있다.
 
-#### R1 — Contract Purpose Must Be Specific
-The purpose clause must name the specific project, initiative, or use case — not generic phrases like "cooperation," "any business discussion," or "collaboration."
+### Step 3: 조항별 검토 수행
 
-- [ ] Purpose identifies the project by name?
-- [ ] Scope limited to specific activity (e.g., "prototype fabrication," "PoC/API integration review")?
-- [ ] Avoid open-ended phrases like "양 당사자 간 제반 협력"?
-- [ ] **Recommended:** "...[project name, part number, specific initiative]의 수행을 위하여"
-- **Severity:** Medium
+체크리스트의 각 범주에 대해 계약서를 대조하며 검토한다. 검토 시 다음 13개 범주를 빠짐없이 확인한다:
 
-#### R2 — Four Standard Exceptions for Confidential Information
-All NDA exception clauses must include **all four** standard exclusions:
-1. Publicly known at disclosure or thereafter through no fault of the receiving party
-2. Already lawfully possessed prior to disclosure
-3. Lawfully obtained from a third party without confidentiality obligation
-4. **Independently developed** without use of or reference to the disclosing party's confidential information
+1. **비밀정보의 정의** — 범위의 포괄성, 구두 정보 처리, 특수 데이터(의료·영업비밀) 대응
+2. **예외 조항** — 4대 예외(공지/사전보유/제3자입수/**독자개발**) 완비 여부. 독자개발 누락이 가장 빈번
+3. **비밀유지 기간** — 시장 표준 초과 여부, 무기한은 자동 High, 이중 기간 구조 필요 여부
+4. **사용 제한** — 목적 한정성, 잔존 지식(Residuals) 조항
+5. **관계자 제공** — 범위 한정, 동등 의무 부과, 위반 시 책임 승계
+6. **재위탁·재제공** — 하도급 가능 여부, 책임 승계
+7. **손해배상·위약금** — Liability Cap 유무, 간접손해 포함 여부, 개인 대상 위약금 적정성
+8. **인력 비권유·경업금지** — 기간·범위 적정성, NDA에 경업금지 혼재 시 무효 위험
+9. **반환·파기** — 기한, 파기 확인서 의무, 전자 사본 처리
+10. **준거법·관할** — 해외 법원/준거법 여부, 중재 조항, 언어 우선순위
+11. **개인정보·데이터 보호** — 위·수탁 계약, 익명화 기준, 해외이전, 보안 통제, 보험
+12. **IP 귀속** — 공동 보유 모호성, 결과물 범위
+13. **기타** — 통지, No-binding, 양도 금지, Change of Control, 완전합의
 
-- [ ] All 4 exceptions present?
-- [ ] "Independent development" (독자개발) explicitly mentioned?
-- [ **Severity:** **High** — missing in all 3 training docs
+### Step 4: 검토 보고서 작성
 
-#### R3 — Dual-Tier Confidentiality Period
-Distinguish between general confidential information and trade secrets (영업비밀):
-- **General info:** Fixed term (commonly 3 years)
-- **Trade secrets:** No time limit (or until information ceases to be confidential)
+검토 결과를 아래 형식으로 정리하여 사용자에게 제시한다.
 
-- [ ] Period differentiated by information type?
-- [ ] Trade secrets protected indefinitely?
-- [ **Severity:** **High** — missing in all 3 training docs
-- [ **Recommended:** "본 계약 종료일로부터 3년간 비밀유지 의무가 존속하나, 영업비밀에 해당하는 정보에 대해서는 비밀성을 유지하는 기간 동안 비밀유지 의무가 존속한다."
+---
 
-#### R4 — Employee/Authorized Recipient Access Controls
-When allowing disclosure to employees or authorized parties:
-- Restrict recipients to those **directly involved** in the project
-- Require a **separate confidentiality agreement** from each recipient
-- Maintaining liability for any breach by authorized recipients
+#### 출력 형식
 
-- [ ] Access limited to project-involved personnel?
-- [ ] Recipients required to sign separate confidentiality agreements?
-- [ ] Disclosing party retains liability for authorized recipient breaches?
-- **Severity:** High
+```
+# NDA 검토 보고서
 
-#### R5 — Subcontracting / Re-disclosure Controls with Flow-down Obligations
-When receiving party may disclose to subcontractors or downstream parties:
-- Prior **written consent** from disclosing party required
-- Subcontractor bound by confidentiality obligations **equal to or greater than** the main NDA
-- Receiving party bears **full responsibility** for subcontractors' actions
+## 기본 정보
+| 항목 | 내용 |
+|------|------|
+| 계약 유형 | (단독/상호/회사 대 개인 등) |
+| 당사자 | (공개자) ↔ (수령자) |
+| 목적 | (M&A 실사 / 기술 협력 등) |
+| 우리 측 | (어느 당사자인지) |
+| 계약 기간 | (유효기간) |
+| 비밀유지 기간 | (종료 후 N년) |
+| 준거법/관할 | (대한민국법/서울중앙지법 등) |
 
-- [ ] Prior written consent required for re-disclosure?
-- [ ] Flow-down confidentiality obligations specified?
-- [ ] Responsibility succession clause present?
-- [ ] Covers second-tier subcontracting (2차 하도급)?
-- **Severity:** High — missing in all 3 training docs
+## 검토 요약
+- High 이슈: N건
+- Medium 이슈: N건  
+- Low 이슈: N건
 
-#### R6 — Confidentiality Marking + Oral Disclosure Follow-up
-For written disclosures: require "Confidential" watermark/stamp.
-For oral disclosures: receiving party must confirm in writing within a specified period (e.g., 30 days).
+## High 이슈 (반드시 수정/협상 필요)
 
-- [ ] Written marking required for document-based disclosures?
-- [ ] Oral disclosure follow-up procedure present?
-- **Severity:** High
+### [H-1] (이슈 제목)
+- **조항**: 제N조 (조항명)
+- **원문**: "해당 원문 인용"
+- **문제점**: (문제점 설명)
+- **권고안**: (구체적 수정 문구 또는 협상 방향)
+- **근거**: (관련 법령, 판례, 시장 관행)
 
-#### R7 — Residuals Clause Must Be Addressed
-The NDA must explicitly address the **residuals doctrine** (메모리에 잔존하는 일반 지식):
-- **Option A (Startup/tech-friendly):** Allow use of general knowledge retained in memory
-- **Option B (Conservative):** Explicit prohibition of residuals-based use
+### [H-2] ...
 
-- [ ] NDA addresses residuals/general knowledge?
-- [ ] Position clear and aligned with business needs?
-- **Severity:** Medium
+## Medium 이슈 (수정 권장)
 
-#### R8 — Damage Liability: Cap, Estimation, and Injunctive Relief
-- Specify whether there is a **liability cap** (common: amount paid in 12 months, or fixed USD)
-- Reference applicable **legal provisions for damage estimation** (e.g., Korea Unfair Competition Prevention Act Article 14-2)
-- Preserve right to seek **injunctive relief** (가처분: production prohibition, return of goods)
+### [M-1] ...
 
-- [ ] Liability cap defined or intentionally omitted?
-- [ ] Legal damage estimation provisions referenced?
-- [ ] Injunctive relief explicitly preserved?
-- [ ] Cross-border NDAs: consider mutual caps?
-- **Severity:** High
+## Low 이슈 (추가 권장)
 
-#### R9 — Return or Destruction Must Include Written Certification
-When confidential info must be returned or destroyed:
-- Require a **written certificate** signed by an authorized officer
-- Certificate details: date of destruction, method, media-by-media itemization
-- Specific timeline for completion (e.g., 5 business days)
+### [L-1] ...
 
-- [ ] Destruction certificate required?
-- [ ] Certificate signed by officer (not staff)?
-- [ ] Certificate contents specified (date, method, media items)?
-- [ ] Completion timeline specified?
-- **Severity:** Medium
+## 누락 조항
 
-#### R10 — Breach Notification Timeline Quantified
-- A **quantified deadline** (e.g., "within 72 hours of discovery")
-- Form: written notice + initial report
-- Reference to applicable statutory notification requirements
+아래 조항이 계약서에 포함되어 있지 않아 추가를 권장합니다:
+- (누락된 조항 목록과 권장 문구)
 
-- [ ] Breach notification timeline quantified (not just "promptly")?
-- [ ] Form of notification specified?
-- [ ] Statutory notification obligations referenced?
-- **Severity:** Medium
+## 종합 의견
 
-#### R11 — Governing Law and Jurisdiction Evaluation
-- **Foreign governing law** (e.g., California law) significantly increases dispute resolution costs
-- Negotiate for domestic law and court, **or** international arbitration (e.g., SIAC)
+(전반적 평가, 협상 전략 제안, 우선 조치 사항)
 
-- [ ] Governing law creates disproportionate cost for either party?
-- [ ] More cost-effective alternative available (domestic law + court, or arbitration)?
-- **Severity:** High
-
-#### R12 — Mutual vs. Unilateral NDA Selection
-Before signing a mutual NDA:
-- Evaluate the **asymmetry of information disclosure**
-- If one party shares significantly more, a **unilateral NDA** may be more appropriate
-- Map expected information flow before choosing the NDA type
-
-- [ ] Information flow mapped before choosing mutual vs. unilateral?
-- [ ] If asymmetry expected, unilateral NDA considered?
-- **Severity:** Medium
-
-#### R13 — No-Assignment with Change of Control
-In the no-assignment clause:
-- Add provisions for **Change of Control** (M&A, merger, acquisition)
-- Specify whether NDA terminates automatically upon change of control or requires consent
-
-- [ ] No-assignment clause addresses M&A / change of control?
-- [ ] Automatic termination or consent mechanism present?
-- **Severity:** Medium
-
-#### R14 — Criminal Prosecution Rights Preserved
-Explicitly preserve right to pursue **criminal prosecution** under applicable laws
-(e.g., Korea's Unfair Competition Prevention Act Article 18, up to 10 years imprisonment).
-
-- [ ] Right to criminal prosecution preserved?
-- [ ] Relevant criminal law provisions referenced?
-- **Severity:** Low
-
-### Domain-Specific Rules
-
-#### R15 — IP Ownership in R&D NDAs
-In research collaboration NDAs, IP ownership of project outputs must be explicit:
-- **Avoid vague "joint ownership" (공동 소유)** without commercialization/licensing terms
-- **Recommended split:** Data provider retains data rights; technology provider owns model/algorithm; data provider receives free, non-exclusive license for internal use
-
-- [ ] IP ownership of project outputs explicitly allocated?
-- [ ] Joint ownership accompanied by commercialization/licensing terms?
-- [ ] Clear split between data rights and technology/IP rights?
-- **Severity:** High
-
-#### R16 — Data Protection Agreement (DPA) for Sensitive Data
-When confidential information includes sensitive regulated data (medical records, personal information):
-- Standalone NDA is **insufficient** — a separate **Data Processing Agreement (DPA)** is required
-- Specify anonymization/pseudonymization standards (K-anonymity, differential privacy)
-- Address cross-border data transfer requirements
-- Specify data breach notification obligations per applicable law
-
-- [ ] Separate DPA required for sensitive data?
-- [ ] Anonymization standards specified?
-- [ ] Cross-border transfer requirements addressed?
-- [ ] Insurance (e.g., 개인정보보호배상책임보험) required?
-- **Severity:** High
-
-#### R17 — Cross-Border Data Transfer Consent and Localization
-For NDAs involving data processed in foreign cloud environments:
-- Reference applicable cross-border transfer provisions (e.g., Korea PIPA Article 28-8)
-- Require prior consent or notification
-- Specify domestic-only data processing as default unless explicitly agreed
-
-- [ ] Cross-border transfer requirements referenced?
-- [ ] Prior consent/notification required?
-- [ ] Domestic data processing default position?
-- **Severity:** High
-
-#### R18 — Security Measures Specificity for High-Risk Data
-For sensitive data (medical, financial, personal), security requirements must be **specific**, not merely "reasonable measures":
-- Reference specific standards (ISMS-P, ISO 27701)
-- Network segregation (망분리)
-- Access control logging (minimum 3 years retention)
-- Encryption at rest and in transit
-
-- [ ] Security measures specified with concrete standards?
-- [ ] For medical data: ISMS-P, ISO 27701, network separation, encryption?
-- [ ] Access log retention period specified (>= 3 years)?
-- **Severity:** High
-
-#### R19 — Insurance Requirements for Data Handlers
-For NDAs involving data processing (especially personal/medical data):
-- Require data recipient to maintain appropriate insurance
-- Type specified (e.g., 개인정보보호배상책임보험)
-- Market standard for technology companies handling sensitive data
-
-- [ ] Insurance required for data recipient?
-- [ ] Type of insurance specified?
-- **Severity:** Low
-
-<!-- SLOW_UPDATE_END -->
-
-## Review Report Template
-
-Produce a structured review following this format:
-
-```markdown
-# NDA Review Report
-
-## Executive Summary
-[Brief overview of key findings, prioritized by severity]
-
-## NDA Context
-- Type: [Unilateral / Mutual]
-- Industry: [Manufacturing / SaaS / Medical AI / etc.]
-- Parties: [Party A] / [Party B]
-
-## Findings
-
-### High Severity
-| # | Rule | Finding | Recommendation |
-|---|------|---------|----------------|
-| R2 | ... | ... | ... |
-
-### Medium Severity
-| # | Rule | Finding | Recommendation |
-
-### Low Severity
-| # | Rule | Finding | Recommendation |
-
-## Missing Critical Clauses
-[List any entirely missing clauses]
-
-## Recommended Language Samples
-[Provide specific language suggestions for key issues]
+---
+⚠️ 본 검토는 AI 기반 분석이며 법률 자문이 아닙니다.
+최종 계약 체결 전 반드시 법률 전문가의 검토를 받으시기 바랍니다.
 ```
 
-## Severity Definitions
+---
 
-| Severity | Meaning |
-|----------|---------|
-| **High** | Major risk — could lead to disputes, loss of IP, or unenforceability |
-| **Medium** | Moderate concern — affects clarity, negotiation position, or enforceability |
-| **Low** | Minor or best-practice — improves documentation but low practical impact |
+## 핵심 검토 규칙 (반드시 적용)
 
-## Reference
+다음은 실무에서 가장 빈번하게 발견되는 고위험 패턴이다. 이 패턴이 발견되면 반드시 High로 판정하고 권고안을 제시한다:
 
-- Full rule details with sources: `references/extracted-rules.md`
-- Holdout eval manifest: `evals/split-manifest.json`
+### 1. 독자개발(Independently developed) 예외 누락
+4대 예외 중 가장 빈번하게 누락된다. 우리 측 엔지니어가 동일·유사 기능을 별도 개발하는 경우 분쟁 소지가 크다.
+→ 예외 조항에 반드시 추가 권고
+
+### 2. 비밀유지 기간 과다
+시장 표준(2~5년)을 초과하거나 "무기한"인 경우 자동 High.
+- M&A 실사: 3년
+- 일반 협력: 2~3년
+- 기술 제휴: 3~5년
+- "무기한"은 법원에서 합리적 기간으로 축소 해석될 가능성
+→ 영업비밀에 한해서만 무기한 별도 규정 가능
+
+### 3. 책임 상한(Liability Cap) 부재
+위반 시 손해배상이 무한정 노출. 특히 개인(자연인) 대상 NDA에서 과도한 위약금은 민법 제398조에 의해 감액 가능.
+→ "직접손해에 한정, 거래 규모 또는 정액 상한" 추가 필수
+
+### 4. NDA에 경업금지(Non-compete) 혼재
+우리나라 법원은 NDA에 경업금지를 끼워넣는 것에 부정적. 별도 약정으로 분리하지 않으면 무효 위험.
+→ 고용계약 또는 별도 경업금지약정에서 처리
+
+### 5. 준거법·관할이 상대방에게 유리
+상대방 본사 소재지 법·법원으로 되어 있으면 분쟁 시 대응 비용 과다.
+→ 대한민국법 + 국내 법원 우선 요구, 차선: 싱가포르 SIAC 등 중립 중재
+
+### 6. 파기 확인서(Destruction Certificate) 누락
+반환·파기 의무는 있으나 확인서 제출 의무가 없으면 이행 확인 불가.
+→ 임원 서명 확인서 제출 조항 추가
+
+### 7. 의료·환자 데이터 특례 미반영
+개인정보보호법 민감정보(제23조), 의료법 비밀유지(제19조), 해외이전(제28조의8) 등 특별법 요건 미충족.
+→ 개인정보 처리 위·수탁 계약 별도 체결, 익명화 기준 명시, 보안 통제기준 구체화
+
+## 복수 문서 검토
+
+여러 NDA가 동시에 업로드된 경우:
+1. 각 문서를 개별적으로 검토하여 문서별 보고서를 작성한다.
+2. 마지막에 **비교 요약표**를 추가하여 문서 간 주요 차이점(기간, 책임 범위, 준거법 등)을 한눈에 보여준다.
+
+## 사용자 후속 질문 대응
+
+검토 보고서 제출 후 사용자가 추가 질문을 하면:
+- **"이 조항 수정 문구 작성해줘"** → 대안 문구를 한국어(또는 영문)로 제시
+- **"상대방에게 보낼 코멘트 정리해줘"** → 협상용 코멘트 레터 형식으로 정리
+- **"이 NDA 전체적으로 괜찮은 거야?"** → High 이슈 유무에 따라 종합 판단 제시
+- **"영문 NDA도 검토 가능해?"** → 동일한 체크리스트 적용, 영문 원문 인용 및 한국어 분석
+
+## 주의사항
+
+- 이 스킬은 **법률 자문을 대체하지 않는다**. 보고서 말미에 항상 법률 전문가 검토 권고를 포함한다.
+- 검토 대상이 NDA가 아닌 다른 유형의 계약서(용역계약, 라이선스 계약 등)인 경우, 이 스킬의 NDA 특화 체크리스트는 부분적으로만 적용됨을 안내한다.
+- 원문을 인용할 때는 정확한 조항 번호와 문구를 사용한다.
+- 데이터 국외이전 조항 점검
