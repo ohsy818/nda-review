@@ -243,6 +243,8 @@ For NDAs involving data processing (especially personal/medical data):
 - [ ] Type of insurance specified?
 - **Severity:** Low
 
+- MARKER-SRV-B
+
 <!-- SLOW_UPDATE_END -->
 
 ## Review Report Template
